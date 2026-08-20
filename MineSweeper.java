@@ -15,9 +15,87 @@ public class MineSweeper extends JFrame
     private boolean[][] flagged = new boolean[ROWS][COLS];
     private int[][] neighbourmines = new int[ROWS][COLS];
     
-    private JButton[][] = new JButton[ROWS][COLS];
+    private JButton[][] buttons = new JButton[ROWS][COLS];
     private boolean gameOver = false;
 
+    public MineSweeper() {
+        setTitle("Minesweeper");
+        setSize(500,500);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new GridLayout(ROWS,COLS));
+        
+        for(int r=0;r<ROWS;r++){
+            for(int c=0;c<COLS;c++){
+                JButton btn = new JButton();
+                btn.setFont(new Font("Arial",Font.BOLD,14));
+                btn.setFocusable(false);
+
+                final int row = r;
+                final int col = c;
+
+                btn.addMouseListener(new MouseAdapter()){
+                    @Override
+                    public void mousePressed(NouseEvent e) {
+                        if(gameOver) return;
+
+                        if(SwingUtilities.isLeftMouseButton(e)){
+                            handleLeftClick(row,col);
+                        } else if(SwingUtilities.isRightMouseButton(e)){
+                            handleRightClick(row,col);
+                        }
+                    }
+                });
+                buttons[r][c] = btn;
+                add(btn);
+            }
+        }
+
+        placeMines();
+        calculateNeighbours()
+
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
+    private void placeMines() {
+        Random rand = new Random();
+        int placed = 0;
+
+        while(placed < TOTAL_MINES) {
+            int r= rand.nextInt(ROWS);
+            int c= rand.nextInt(COLS);
+
+            if(!mines[r][c]){
+                mines[r][c] = true;
+                placed++;
+            }
+        }
+    }
+
+    private void calculateNeighbours() {
+        for (int r=0;r<ROWS;r++){
+            for(int c=0;c<COLS;c++) {
+
+                if (mines[r][c]) continue;
+
+                int count = 0;
+
+                for (int dr=-1 ; dr <= 1; dr++) {
+                    int nr = r + dc;
+                    int nc = c + dc;
+
+                    if(nr >= 0 && nr < ROWS && nc >-0 && nc < COLS) {
+                        if(mines[nr][nc]){
+                            count++;
+                        }
+                    }
+                }
+            }
+
+            neigbourmines[r][c] = count;
+           
+        }
+    }
 
 }
 
