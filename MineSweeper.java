@@ -95,6 +95,26 @@ public class MineSweeper extends JFrame
             neigbourmines[r][c] = count;
            
         }
+
+    }
+
+    private void handleLeftClick(int r , int c) {
+        if(revealed[r][c] || flagged[r][c]) return;
+
+        if(mines[r][c]) {
+
+            gameOver = true;
+            revealAllMines();
+            JOptionPane.showMessageDialog(this,"Game Over! You hit a mine.");
+            return;
+        }
+
+        revealCell(r,c);
+        checkWinCondition();
+
+        flagged[r][c] =!flagged[r][c];
+        buttons[r][c].setText(flagged[r][c] ? "F" , "");
+        buttons[r][c].setForeground(Color.RED);
     }
 
 }
