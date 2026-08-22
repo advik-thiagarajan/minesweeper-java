@@ -1,4 +1,4 @@
-import java.swing.*;
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -14,7 +14,7 @@ public class MineSweeper extends JFrame
     private boolean[][] revealed = new boolean[ROWS][COLS];
     private boolean[][] flagged = new boolean[ROWS][COLS];
     private int[][] neighbourmines = new int[ROWS][COLS];
-    
+
     private JButton[][] buttons = new JButton[ROWS][COLS];
     private boolean gameOver = false;
 
@@ -23,7 +23,7 @@ public class MineSweeper extends JFrame
         setSize(500,500);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new GridLayout(ROWS,COLS));
-        
+
         for(int r=0;r<ROWS;r++){
             for(int c=0;c<COLS;c++){
                 JButton btn = new JButton();
@@ -33,9 +33,9 @@ public class MineSweeper extends JFrame
                 final int row = r;
                 final int col = c;
 
-                btn.addMouseListener(new MouseAdapter()){
+                btn.addMouseListener(new MouseAdapter() {
                     @Override
-                    public void mousePressed(NouseEvent e) {
+                    public void mousePressed(MouseEvent e) {
                         if(gameOver) return;
 
                         if(SwingUtilities.isLeftMouseButton(e)){
@@ -51,7 +51,7 @@ public class MineSweeper extends JFrame
         }
 
         placeMines();
-        calculateNeighbours()
+        calculateNeighbours();
 
         setLocationRelativeTo(null);
         setVisible(true);
@@ -81,21 +81,21 @@ public class MineSweeper extends JFrame
                 int count = 0;
 
                 for (int dr=-1 ; dr <= 1; dr++) {
-                    int nr = r + dc;
-                    int nc = c + dc;
+                    for (int dc=-1; dc <= 1; dc++) {
+                        int nr = r + dr;
+                        int nc = c + dc;
 
-                    if(nr >= 0 && nr < ROWS && nc >-0 && nc < COLS) {
-                        if(mines[nr][nc]){
-                            count++;
+                        if(nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                            if(mines[nr][nc]){
+                                count++;
+                            }
                         }
                     }
                 }
+
+                neighbourmines[r][c] = count;
             }
-
-            neigbourmines[r][c] = count;
-           
         }
-
     }
 
     private void handleLeftClick(int r , int c) {
@@ -111,9 +111,13 @@ public class MineSweeper extends JFrame
 
         revealCell(r,c);
         checkWinCondition();
+    }
 
-        flagged[r][c] =!flagged[r][c];
-        buttons[r][c].setText(flagged[r][c] ? "F" , "");
+    private void handleRightClick(int r, int c) {
+        if(revealed[r][c]) return;
+
+        flagged[r][c] = !flagged[r][c];
+        buttons[r][c].setText(flagged[r][c] ? "F" : "");
         buttons[r][c].setForeground(Color.RED);
     }
 
@@ -135,41 +139,41 @@ public class MineSweeper extends JFrame
                     if(dr!=0 || dc != 0){
                         revealCell(r+dr,c+dc);
                     }
+                }
             }
         }
     }
 
-}
-private void revealAllMines() {
-    for(int r = 0;r<ROWS;r++){
-        for(int c = 0;c<COLS;c++){
-            if(mines[r][c]){
-                buttons[r][c].setText("*");
-                buttons[r][c].setBackground(Color.RED);
-                buttons[r][c].setOpaque(true);     
-           }
-        }   
-    }
-}
-
-private void checkWinCondition(){
-    int unrevealedSafeCells = 0;
-
-    for(int r=0;r<ROWS;r++){
-        for(int c=0;c<COLS;c++){
-            if(!mines[r][c] && !revealed[r][c]){
-                unrevealedSafeCells++;
+    private void revealAllMines() {
+        for(int r = 0;r<ROWS;r++){
+            for(int c = 0;c<COLS;c++){
+                if(mines[r][c]){
+                    buttons[r][c].setText("*");
+                    buttons[r][c].setBackground(Color.RED);
+                    buttons[r][c].setOpaque(true);
+                }
             }
         }
     }
 
-    if(unrevealedSafeCells  ==0){
-        gameOver  = true;
-        JOptionPane.showMessageDialog(this,"Congratulations! You WON!")
+    private void checkWinCondition(){
+        int unrevealedSafeCells = 0;
+
+        for(int r=0;r<ROWS;r++){
+            for(int c=0;c<COLS;c++){
+                if(!mines[r][c] && !revealed[r][c]){
+                    unrevealedSafeCells++;
+                }
+            }
+        }
+
+        if(unrevealedSafeCells  ==0){
+            gameOver  = true;
+            JOptionPane.showMessageDialog(this,"Congratulations! You WON!");
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new MineSweeper());
     }
 }
-
-public static void main(String[] args) {
-    SwingUtilities.invokeLater(() -> new Minesweeper());
-}
-
