@@ -117,5 +117,28 @@ public class MineSweeper extends JFrame
         buttons[r][c].setForeground(Color.RED);
     }
 
+    private void revealCell(int r,int c){
+        if (r<0 || r>= ROWS || c<0 || c>= COLS) return;
+
+        if(revealed[r][c] || flagged[r][c]) return;
+
+        revealed[r][c] = true;
+        buttons[r][c].setEnabled(false);
+
+        if(neighbourmines[r][c]>0){
+            buttons[r][c].setText(String.valueOf(neighbourmines[r][c]));
+        } else{
+
+            buttons[r][c].setText("");
+            for(int dr=-1;dr <=1;dr++) {
+                for(int dc=-1;dc <=1;dc++) {
+                    if(dr!=0 || dc != 0){
+                        revealCell(r+dr,c+dc);
+                    }
+            }
+        }
+    }
+
 }
+
 
