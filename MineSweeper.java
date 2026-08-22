@@ -140,5 +140,36 @@ public class MineSweeper extends JFrame
     }
 
 }
+private void revealAllMines() {
+    for(int r = 0;r<ROWS;r++){
+        for(int c = 0;c<COLS;c++){
+            if(mines[r][c]){
+                buttons[r][c].setText("*");
+                buttons[r][c].setBackground(Color.RED);
+                buttons[r][c].setOpaque(true);     
+           }
+        }   
+    }
+}
 
+private void checkWinCondition(){
+    int unrevealedSafeCells = 0;
+
+    for(int r=0;r<ROWS;r++){
+        for(int c=0;c<COLS;c++){
+            if(!mines[r][c] && !revealed[r][c]){
+                unrevealedSafeCells++;
+            }
+        }
+    }
+
+    if(unrevealedSafeCells  ==0){
+        gameOver  = true;
+        JOptionPane.showMessageDialog(this,"Congratulations! You WON!")
+    }
+}
+
+public static void main(String[] args) {
+    SwingUtilities.invokeLater(() -> new Minesweeper());
+}
 
